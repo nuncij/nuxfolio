@@ -2,8 +2,8 @@
   "$comment": "GENERATED FILE - do not edit by hand. Run `pnpm tokens:generate` to refresh. See docs/DECISIONS.md, ADR-006 and ADR-012.",
   "source": "https://tokens.coingecko.com/optimistic-ethereum/all.json",
   "sourceName": "CoinGecko",
-  "sourceVersion": "107.0.0",
-  "generatedAt": "2026-12-07T12:57:09.032Z",
+  "sourceVersion": "107.1.0",
+  "generatedAt": "2026-12-07T18:28:45.524Z",
   "chainId": 10,
   "tokens": [
     {"address":"0x135c78D7F52Aab6e9f17BcF4A9e8627AA233D050","name":"BOO","symbol":"$BOO","decimals":18},
@@ -780,6 +780,7 @@
     {"address":"0x248f43B622cE2F35A14dB3FC528284730b619cD5","name":"Spectra","symbol":"SPECTRA","decimals":14},
     {"address":"0x1528C70F4F826222F58348873c5F535bfedE9b78","name":"Simon Property xStock","symbol":"SPGX","decimals":18},
     {"address":"0x0D82b5d3a8420c285c6d353a6BDc30d164bB50f0","name":"Aktionariat Sportsparadise Switzerland AG Tokenized Shares","symbol":"SPOS","decimals":0},
+    {"address":"0x1A149E21bd3E74b7018Db79C988B4Ba3bbC1873d","name":"WisdomTree 500 Digital Fund","symbol":"SPXUX","decimals":18},
     {"address":"0xa5B35B537cFa2BF7e14E5Bb7b97b37DB05E06c3b","name":"Sempra xStock","symbol":"SREX","decimals":18},
     {"address":"0x93663705e383B3cd200607abD8fCf0A793a22738","name":"SS&C Technologies xStock","symbol":"SSNCX","decimals":18},
     {"address":"0x296F55F8Fb28E498B858d0BcDA06D955B2Cb3f97","name":"Stargate Finance","symbol":"STG","decimals":18},

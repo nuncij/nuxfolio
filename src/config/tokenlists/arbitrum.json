@@ -2,8 +2,8 @@
   "$comment": "GENERATED FILE - do not edit by hand. Run `pnpm tokens:generate` to refresh. See docs/DECISIONS.md, ADR-006 and ADR-012.",
   "source": "https://tokens.coingecko.com/arbitrum-one/all.json",
   "sourceName": "CoinGecko",
-  "sourceVersion": "375.0.0",
-  "generatedAt": "2026-12-07T12:57:09.007Z",
+  "sourceVersion": "375.1.0",
+  "generatedAt": "2026-12-07T18:28:45.375Z",
   "chainId": 42161,
   "tokens": [
     {"address":"0x440017A1b021006d556d7fc06A54c32E42Eb745B","name":"Graphite Network","symbol":"@G","decimals":18},
@@ -2841,6 +2841,7 @@
     {"address":"0x2594A6392832b341b76B60e8B00F42094e30B1b3","name":"SP Funds S&P 500 Sharia ETF (Dinari Tokenized ETF)","symbol":"SPUS","decimals":18},
     {"address":"0xCcF43c38fE53c633425e14F6AbA50a98E5aB1408","name":"SP Funds S&P World (ex-US) ETF (Dinari Tokenized ETF)","symbol":"SPWO","decimals":18},
     {"address":"0x2e10e9b2FC67A21503d6F8530C51CdeEb3Cc0e57","name":"ProShares UltraPro Short S&P 500 (Dinari Tokenized ETF)","symbol":"SPXU","decimals":18},
+    {"address":"0x4122047076a1106618e984a8776A3F7bbcB1d429","name":"WisdomTree 500 Digital Fund","symbol":"SPXUX","decimals":18},
     {"address":"0xF4BD09B048248876E39Fcf2e0CDF1aee1240a9D2","name":"State Street SPDR S&P 500 ETF Trust (Dinari Tokenized ETF)","symbol":"SPY","decimals":18},
     {"address":"0x90A2a4c76b5D8c0bc892A69EA28Aa775a8f2dD48","name":"SP500 xStock","symbol":"SPYX","decimals":18},
     {"address":"0x1337420dED5ADb9980CFc35f8f2B054ea86f8aB1","name":"SQD","symbol":"SQD","decimals":18},

@@ -2,8 +2,8 @@
   "$comment": "GENERATED FILE - do not edit by hand. Run `pnpm tokens:generate` to refresh. See docs/DECISIONS.md, ADR-006 and ADR-012.",
   "source": "https://tokens.coingecko.com/base/all.json",
   "sourceName": "CoinGecko",
-  "sourceVersion": "537.0.0",
-  "generatedAt": "2026-12-07T12:57:08.941Z",
+  "sourceVersion": "537.1.0",
+  "generatedAt": "2026-12-07T18:28:45.279Z",
   "chainId": 8453,
   "tokens": [
     {"address":"0x521eBB84EA82eE65154B68EcFE3a7292fb3779D6","name":"iAgent Protocol","symbol":"$AGNT","decimals":18},
@@ -2248,6 +2248,7 @@
     {"address":"0x50dA645f148798F68EF2d7dB7C1CB22A6819bb2C","name":"SPX6900","symbol":"SPX","decimals":8},
     {"address":"0xE0152DB15014349D085985E879446bcAe5d53094","name":"Based SPX6900","symbol":"SPX6900","decimals":18},
     {"address":"0x9d87f9B29a36e71B4994845526761D7cE4daBFe3","name":"ProShares UltraPro Short S&P 500 (Dinari Tokenized ETF)","symbol":"SPXU","decimals":18},
+    {"address":"0xfec440FdF48860FF6E2265BD1ef9Cae8bB2cCe8a","name":"WisdomTree 500 Digital Fund","symbol":"SPXUX","decimals":18},
     {"address":"0x8A768Ef1d44939E2C6e36b83A948295962D6f795","name":"State Street SPDR S&P 500 ETF Trust (Dinari Tokenized ETF)","symbol":"SPY","decimals":18},
     {"address":"0x53C2B279877806b6aF67137217670764597A121b","name":"SPY AI AGENT by Virtuals","symbol":"SPYAI","decimals":18},
     {"address":"0xd4554BEa546EFa83C1E6B389ecac40EA999B3E78","name":"SQD","symbol":"SQD","decimals":18},

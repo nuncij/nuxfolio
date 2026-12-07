@@ -3,7 +3,7 @@
   "source": "https://tokens.coingecko.com/binance-smart-chain/all.json",
   "sourceName": "CoinGecko",
   "sourceVersion": "1143.0.0",
-  "generatedAt": "2026-12-07T12:57:09.132Z",
+  "generatedAt": "2026-12-07T18:28:45.727Z",
   "chainId": 56,
   "tokens": [
     {"address":"0x440017A1b021006d556d7fc06A54c32E42Eb745B","name":"Graphite Network","symbol":"@G","decimals":18},
