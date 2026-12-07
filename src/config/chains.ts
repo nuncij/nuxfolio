@@ -204,7 +204,9 @@ const DEFINITIONS: readonly ChainDefinition[] = [
     shortName: 'Polygon',
     // POL since the 2024 migration; CoinGecko prices it as polygon-ecosystem-token.
     nativeAsset: { symbol: 'POL', name: 'POL', decimals: 18 },
-    defaultRpcUrls: ['https://polygon-bor-rpc.publicnode.com', 'https://polygon-rpc.com'],
+    // polygon-rpc.com went key-only (401 "tenant disabled"); with it dead, a six-day
+    // publicnode outage from 2026-09-30 cost six daily snapshots on every chain.
+    defaultRpcUrls: ['https://polygon-bor-rpc.publicnode.com', 'https://polygon.drpc.org'],
     explorerUrl: 'https://polygonscan.com',
     tokenListJson: polygonTokenList,
     configuredRpcUrls: (env) => env.POLYGON_RPC_URLS,
