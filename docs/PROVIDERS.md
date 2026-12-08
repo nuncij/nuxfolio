@@ -23,13 +23,13 @@ points marked **verify before production**.
 | Configuration | `ETHEREUM_RPC_URLS`, `BASE_RPC_URLS`, `ARBITRUM_RPC_URLS`, `OPTIMISM_RPC_URLS`, |
 |               | `BSC_RPC_URLS` override the defaults                                            |
 
-| Chain           | Default endpoints                                         |
-| --------------- | --------------------------------------------------------- |
-| Ethereum        | `ethereum-rpc.publicnode.com`, `eth.llamarpc.com`         |
-| Base            | `base-rpc.publicnode.com`, `mainnet.base.org`             |
-| Arbitrum One    | `arbitrum-one-rpc.publicnode.com`, `arb1.arbitrum.io/rpc` |
-| OP Mainnet      | `optimism-rpc.publicnode.com`, `mainnet.optimism.io`      |
-| BNB Smart Chain | `bsc-rpc.publicnode.com`, `bsc-dataseed.binance.org`      |
+| Chain           | Default endpoints                                            |
+| --------------- | ------------------------------------------------------------ |
+| Ethereum        | `ethereum-rpc.publicnode.com`, `mainnet.gateway.tenderly.co` |
+| Base            | `base-rpc.publicnode.com`, `mainnet.base.org`                |
+| Arbitrum One    | `arbitrum-one-rpc.publicnode.com`, `arb1.arbitrum.io/rpc`    |
+| OP Mainnet      | `optimism-rpc.publicnode.com`, `mainnet.optimism.io`         |
+| BNB Smart Chain | `bsc-rpc.publicnode.com`, `bsc-dataseed.binance.org`         |
 
 **How it works.** A node cannot enumerate an address's ERC-20 holdings, so this
 adapter asks `balanceOf` for every token in that chain's bundled list — 12,346

@@ -145,7 +145,7 @@ const DEFINITIONS: readonly ChainDefinition[] = [
     name: 'Ethereum Mainnet',
     shortName: 'Ethereum',
     nativeAsset: ETHER,
-    defaultRpcUrls: ['https://ethereum-rpc.publicnode.com', 'https://eth.llamarpc.com'],
+    defaultRpcUrls: ['https://ethereum-rpc.publicnode.com', 'https://mainnet.gateway.tenderly.co'],
     explorerUrl: 'https://etherscan.io',
     tokenListJson: ethereumTokenList,
     configuredRpcUrls: (env) => env.ETHEREUM_RPC_URLS,
