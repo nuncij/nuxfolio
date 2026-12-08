@@ -24,6 +24,12 @@ import { openSnapshotStore } from '@/server/snapshotStore';
 
 export const dynamic = 'force-dynamic';
 
+// The second try waits out the portfolio cache: a network read with batches missing
+// resolves, so it is cached like any other and a sooner retry would be handed it back.
+// Five seconds past the cache's lifetime is 65 s by default, against the timer's
+// 900-second curl limit.
+const RETRY_MARGIN_MS = 5_000;
+
 export async function POST(request: Request): Promise<Response> {
   const env = getServerEnv();
   const expected = env.NUXFOLIO_SNAPSHOT_KEY;
@@ -55,6 +61,10 @@ export async function POST(request: Request): Promise<Response> {
       store,
       logger,
       now: () => new Date(),
+      pauseBeforeRetry: () =>
+        new Promise((resolve) =>
+          setTimeout(resolve, env.PORTFOLIO_CACHE_TTL_SECONDS * 1000 + RETRY_MARGIN_MS),
+        ),
       // The lean load. A snapshot stores a total, two counts and a coverage flag, so the
       // second price opinion, the historical price batches and the euro rate are all work
       // whose answers are thrown away — and the first of them spends a quota ADR-019

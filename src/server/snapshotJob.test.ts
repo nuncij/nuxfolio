@@ -11,6 +11,7 @@ import { openSnapshotStore } from './snapshotStore';
 const silent = silentLogger();
 const AT = '2026-08-10T09:00:00.000Z';
 const now = () => new Date(AT);
+const pauseBeforeRetry = async () => {};
 
 function chain(overrides: Partial<Portfolio> = {}): Portfolio {
   return {
@@ -64,10 +65,12 @@ const run = (
   load: Parameters<typeof captureSnapshots>[0]['load'],
   store = openSnapshotStore(':memory:'),
 ) =>
-  captureSnapshots({ wallets: [TEST_ADDRESS], load, store, now }).then((outcome) => ({
-    outcome,
-    store,
-  }));
+  captureSnapshots({ wallets: [TEST_ADDRESS], load, store, now, pauseBeforeRetry }).then(
+    (outcome) => ({
+      outcome,
+      store,
+    }),
+  );
 
 describe('captureSnapshots', () => {
   it('writes one row per chain, stamped with a single instant', async () => {
@@ -161,6 +164,7 @@ describe('captureSnapshots', () => {
       load,
       store,
       now,
+      pauseBeforeRetry,
     });
 
     expect(outcome.captured).toBe(1);
@@ -175,10 +179,97 @@ describe('captureSnapshots', () => {
       load: load as never,
       store: openSnapshotStore(':memory:'),
       now,
+      pauseBeforeRetry,
     });
 
     expect(outcome).toEqual({ captured: 0, skipped: [] });
     expect(load).not.toHaveBeenCalled();
+  });
+
+  it('reads a wallet on the second try when the first one failed', async () => {
+    const pause = vi.fn(async () => {});
+    const load = vi
+      .fn<(address: WalletAddress) => Promise<AggregatePortfolio>>()
+      .mockRejectedValueOnce(new Error('timed out'))
+      .mockResolvedValueOnce(aggregate());
+    const store = openSnapshotStore(':memory:');
+
+    const outcome = await captureSnapshots({
+      wallets: [TEST_ADDRESS],
+      load,
+      store,
+      now,
+      pauseBeforeRetry: pause,
+    });
+
+    expect(outcome).toEqual({ captured: 1, skipped: [] });
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(store.history(TEST_ADDRESS)).toHaveLength(2); // two chains, one day
+  });
+
+  it('tries a failing wallet twice and lists it once', async () => {
+    const load = vi.fn(async (): Promise<AggregatePortfolio> => {
+      throw new Error('upstream is down');
+    });
+
+    const { outcome } = await run(load);
+
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(outcome).toEqual({ captured: 0, skipped: [{ address: TEST_ADDRESS, reason: 'Error' }] });
+  });
+
+  it('does not pause, or read anything twice, when every wallet was read', async () => {
+    const pause = vi.fn(async () => {});
+    const load = vi.fn(async () => aggregate());
+
+    await captureSnapshots({
+      wallets: [TEST_ADDRESS],
+      load,
+      store: openSnapshotStore(':memory:'),
+      now,
+      pauseBeforeRetry: pause,
+    });
+
+    expect(pause).not.toHaveBeenCalled();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  const shortRead = (code: string) =>
+    aggregate({ chains: [chain({ warnings: [{ code, message: 'batches unread' }] })] });
+
+  it.each(['balances.partial', 'balances.deadline'])(
+    'does not store a network read with token batches missing (%s)',
+    async (code) => {
+      const load = vi.fn(async () => shortRead(code));
+
+      const { outcome, store } = await run(load);
+
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(outcome.skipped).toEqual([
+        { address: TEST_ADDRESS, reason: '1 network(s) could not be read' },
+      ]);
+      expect(store.history(TEST_ADDRESS)).toEqual([]);
+    },
+  );
+
+  it('stores the second try when the first was a short read', async () => {
+    const load = vi
+      .fn<(address: WalletAddress) => Promise<AggregatePortfolio>>()
+      .mockResolvedValueOnce(shortRead('balances.partial'))
+      .mockResolvedValueOnce(aggregate());
+
+    const { outcome, store } = await run(load);
+
+    expect(outcome).toEqual({ captured: 1, skipped: [] });
+    expect(store.history(TEST_ADDRESS)).toHaveLength(2);
+  });
+
+  it('stores a read whose only warning is about undecodable contracts', async () => {
+    // Every healthy Ethereum read carries this one; treating it as a short read would
+    // skip every day.
+    const { outcome } = await run(async () => shortRead('balances.undecodable'));
+
+    expect(outcome).toEqual({ captured: 1, skipped: [] });
   });
 
   it('re-running the same day changes nothing', async () => {
