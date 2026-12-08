@@ -311,7 +311,7 @@ function AssetRow({
                 </span>
               )}
             </div>
-            <div className="truncate text-xs text-ink-subtle">
+            <div className="max-w-28 truncate text-xs text-ink-subtle sm:max-w-none">
               {asset.contractAddress === null || explorerUrl === null ? (
                 asset.name
               ) : (
