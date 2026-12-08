@@ -24,8 +24,21 @@ import { utcDay, type Snapshot, type SnapshotStore } from './snapshotStore';
  *
  * **A wallet is snapshotted whole or not at all.** If any chain failed, its total is a
  * smaller number than the truth, and storing that would draw a loss on a chart that never
- * happened. The day is simply missing instead, which the chart can show as a gap.
+ * happened. The day is simply missing instead, which the chart can show as a gap. A chain
+ * that answered with token batches unread counts as failed: it resolves with a warning
+ * rather than throwing, and four readings in November 2026 stored Avalanche as zero that
+ * way.
+ *
+ * **One second try.** A missed day cannot be backfilled, and on 2026-10-07 a single RPC
+ * timeout cost a wallet its reading. The wallets the first pass could not read are tried
+ * once more after a pause. That covers a blip, not an endpoint that is still down.
  */
+
+/** Exactly these two: `balances.undecodable` accompanies every healthy Ethereum read. */
+const readShort = (chain: AggregatePortfolio['chains'][number]): boolean =>
+  chain.warnings.some(
+    (warning) => warning.code === 'balances.partial' || warning.code === 'balances.deadline',
+  );
 
 export type SnapshotOutcome = {
   readonly captured: number;
@@ -41,37 +54,50 @@ export async function captureSnapshots(input: {
   store: SnapshotStore;
   logger?: Logger;
   now: () => Date;
+  /** Resolves when it is time for the second try. The caller owns the duration. */
+  pauseBeforeRetry: () => Promise<void>;
 }): Promise<SnapshotOutcome> {
-  const { wallets, load, store, logger, now } = input;
-
-  let captured = 0;
-  const skipped: { address: string; reason: string }[] = [];
+  const { wallets, load, store, logger, now, pauseBeforeRetry } = input;
 
   // One wallet at a time. Two cores, and the chain-level scan inside each load already
   // runs several networks at once — a second layer of fan-out would multiply load on
   // public endpoints to finish a job nobody is waiting for.
-  for (const address of wallets) {
-    let aggregate: AggregatePortfolio;
-    try {
-      aggregate = await load(address);
-    } catch (error) {
-      const reason = error instanceof Error ? error.name : 'unknown error';
-      skipped.push({ address, reason });
-      logger?.warn('snapshot.wallet_failed', { address, reason });
-      continue;
+  const capture = async (addresses: readonly WalletAddress[]) => {
+    const skipped: { address: WalletAddress; reason: string }[] = [];
+
+    for (const address of addresses) {
+      let aggregate: AggregatePortfolio;
+      try {
+        aggregate = await load(address);
+      } catch (error) {
+        const reason = error instanceof Error ? error.name : 'unknown error';
+        skipped.push({ address, reason });
+        logger?.warn('snapshot.wallet_failed', { address, reason });
+        continue;
+      }
+
+      const unread = aggregate.failedChains.length + aggregate.chains.filter(readShort).length;
+      if (unread > 0) {
+        const reason = `${unread} network(s) could not be read`;
+        skipped.push({ address, reason });
+        logger?.warn('snapshot.wallet_incomplete', { address, reason });
+        continue;
+      }
+
+      store.record(toSnapshots(aggregate, now().toISOString()));
     }
 
-    if (aggregate.failedChains.length > 0) {
-      const reason = `${aggregate.failedChains.length} network(s) could not be read`;
-      skipped.push({ address, reason });
-      logger?.warn('snapshot.wallet_incomplete', { address, reason });
-      continue;
-    }
+    return skipped;
+  };
 
-    store.record(toSnapshots(aggregate, now().toISOString()));
-    captured += 1;
+  let skipped = await capture(wallets);
+  if (skipped.length > 0) {
+    logger?.info('snapshot.retrying', { wallets: skipped.length });
+    await pauseBeforeRetry();
+    skipped = await capture(skipped.map((entry) => entry.address));
   }
 
+  const captured = wallets.length - skipped.length;
   logger?.info('snapshot.run_finished', { captured, skipped: skipped.length });
   return { captured, skipped };
 }
